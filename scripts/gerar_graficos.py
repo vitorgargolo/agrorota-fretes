@@ -18,13 +18,13 @@ from matplotlib.ticker import FuncFormatter, MultipleLocator
 RAIZ = Path(__file__).resolve().parent.parent
 IMAGENS = RAIZ / "imagens"
 IMAGENS.mkdir(exist_ok=True)
-AZUL, LARANJA, CINZA, TEXTO, APOIO = "#257DE0", "#D1521A", "#A3A3A3", "#191919", "#5F5F5F"
+MARROM, LARANJA, AREIA, TEXTO, APOIO = "#8A4724", "#EA7317", "#C9B5A2", "#26170F", "#6F5B50"
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
 plt.rcParams.update({
     "font.size": 11, "text.color": TEXTO, "axes.labelcolor": APOIO, "xtick.color": APOIO, "ytick.color": APOIO,
-    "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#CFCFCF",
-    "axes.grid": True, "grid.color": "#ECECEC", "axes.axisbelow": True,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#D8CCC2",
+    "axes.grid": True, "grid.color": "#EEE7E1", "axes.axisbelow": True,
 })
 pct = FuncFormatter(lambda x, _: f"{x:.0f}%")
 
@@ -49,11 +49,11 @@ v["porto"], v["safra"] = v["tipo_destino"] == "Porto", v["periodo"] != "Entressa
 sla = 100 * (1 - v[v["ano"] == 2025].pivot_table(index="mes", columns="porto", values="atrasada"))
 fig, ax = plt.subplots(figsize=(9, 4.3), layout="constrained")
 for inicio, fim, nome in [(1, 3, "Safra de soja"), (6, 7, "Safra de milho")]:
-    ax.axvspan(inicio - 0.5, fim + 0.5, color="#F2F2F0", lw=0)
+    ax.axvspan(inicio - 0.5, fim + 0.5, color="#F4ECE4", lw=0)
     ax.text((inicio + fim) / 2, 103, nome, ha="center", va="top", color=APOIO)
-for porto, cor, nome in [(False, AZUL, "Demais destinos"), (True, LARANJA, "Portos")]:
+for porto, cor, nome in [(False, MARROM, "Demais destinos"), (True, LARANJA, "Portos")]:
     ax.plot(MESES, sla[porto], color=cor, lw=2, marker="o", ms=6)
-    ax.annotate(nome, (11, sla[porto].iloc[-1]), xytext=(12, 0), textcoords="offset points", va="center", color=cor, fontweight="bold")
+    ax.annotate(nome, (11, sla[porto].iloc[-1]), xytext=(12, 0), textcoords="offset points", va="center", fontweight="bold")
 ax.set_ylim(0, 104)
 ax.set_xlim(-0.4, 13)
 ax.yaxis.set_major_formatter(pct)
@@ -64,7 +64,7 @@ salvar(fig, "Na safra, quase metade das cargas para porto chega atrasada", "01-s
 g = v.groupby(["porto", "safra"])[["horas_carga", "horas_estrada", "horas_descarga"]].mean()
 fig, ax = plt.subplots(figsize=(9, 4.3), layout="constrained")
 etapas = ["Carregamento", "Estrada", "Fila e descarga"]
-for porto, cor, nome, desloc in [(True, LARANJA, "Portos", -0.2), (False, AZUL, "Demais destinos", 0.2)]:
+for porto, cor, nome, desloc in [(True, LARANJA, "Portos", -0.2), (False, MARROM, "Demais destinos", 0.2)]:
     dif = (g.loc[(porto, True)] - g.loc[(porto, False)]).to_numpy()
     b = ax.bar([i + desloc for i in range(3)], dif, width=0.36, color=cor, label=nome)
     ax.bar_label(b, [f"{'+' if x > 0.05 else ''}{br(x)} h".replace("-", "−") for x in dif], padding=3)
@@ -79,8 +79,8 @@ salvar(fig, "O tempo a mais da safra está na fila do destino, não na estrada",
 # 3. Motoristas: atraso bruto x horas acima do esperado
 t = pd.read_csv(RAIZ / "docs" / "motoristas_ajustados.csv", sep=";", decimal=",", encoding="utf-8-sig")
 fig, ax = plt.subplots(figsize=(9, 4.8), layout="constrained")
-grupos = [(t["porto_pct"] > 40, CINZA, "Mais de 40% das viagens para porto"),
-          ((t["porto_pct"] <= 40) & (t["acima_do_esperado"] == "Não"), AZUL, "Demais motoristas"),
+grupos = [(t["porto_pct"] > 40, AREIA, "Mais de 40% das viagens para porto"),
+          ((t["porto_pct"] <= 40) & (t["acima_do_esperado"] == "Não"), MARROM, "Demais motoristas"),
           (t["acima_do_esperado"] == "Sim", LARANJA, "Acima do esperado, com segurança estatística")]
 for filtro, cor, nome in grupos:
     ax.scatter(t.loc[filtro, "atraso_medio_h"], t.loc[filtro, "ajustado_h"], s=70, color=cor, edgecolor="white", lw=1, label=nome)
@@ -101,7 +101,7 @@ faixa = pd.cut(v["distancia_km"], [0, 250, 500, 2000], labels=["Até 250 km", "2
 turno = (v["carregamento_programado"].str[11:13].astype(int) >= 13).rename("tarde")
 s = 100 * (1 - v.groupby([faixa, turno], observed=True)["atrasada"].mean().unstack())
 fig, ax = plt.subplots(figsize=(9, 4.3), layout="constrained")
-for tarde, cor, nome, desloc in [(False, AZUL, "Carregamento até 12h59", -0.2), (True, LARANJA, "Carregamento a partir das 13h", 0.2)]:
+for tarde, cor, nome, desloc in [(False, MARROM, "Carregamento até 12h59", -0.2), (True, LARANJA, "Carregamento a partir das 13h", 0.2)]:
     b = ax.bar([i + desloc for i in range(3)], s[tarde], width=0.36, color=cor, label=nome)
     ax.bar_label(b, [br(x) + "%" for x in s[tarde]], padding=3)
 ax.set_xticks(range(3), s.index)

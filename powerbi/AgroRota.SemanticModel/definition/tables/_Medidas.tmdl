@@ -139,6 +139,205 @@ table _Medidas
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: 5 Comparação
 
+	/// Custo do atraso de fevereiro a abril, julho e agosto.
+	measure 'Custo do Atraso na Safra' =
+			CALCULATE ( [Custo do Atraso], KEEPFILTERS ( fViagens[Período] <> "Entressafra" ) )
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: 3 Custo do atraso
+
+	/// Custo do atraso nos demais meses.
+	measure 'Custo do Atraso na Entressafra' =
+			CALCULATE ( [Custo do Atraso], KEEPFILTERS ( fViagens[Período] = "Entressafra" ) )
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: 3 Custo do atraso
+
+	/// Parte das viagens que vai para porto.
+	measure 'Portos, % das Viagens' =
+			DIVIDE ( CALCULATE ( [Viagens], KEEPFILTERS ( dRotas[Tipo de Destino] = "Porto" ) ), [Viagens] )
+		formatString: 0%
+		displayFolder: 3 Custo do atraso
+
+	/// Parte do custo do atraso que vem dos portos.
+	measure 'Portos, % do Custo do Atraso' =
+			DIVIDE ( CALCULATE ( [Custo do Atraso], KEEPFILTERS ( dRotas[Tipo de Destino] = "Porto" ) ), [Custo do Atraso] )
+		formatString: 0%
+		displayFolder: 3 Custo do atraso
+
+	/// Gasto com pedágio por quilômetro.
+	measure 'Pedágio por Km' =
+			DIVIDE ( CALCULATE ( SUM ( fViagens[Custo Pedágio] ), fViagens[Avaliada no SLA] = "Sim" ), [Km Rodado] )
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		displayFolder: 4 Custo por km
+
+	/// Motorista, seguro e depreciação por quilômetro.
+	measure 'Custo Fixo por Km' =
+			DIVIDE ( CALCULATE ( SUM ( fViagens[Custo Fixo] ), fViagens[Avaliada no SLA] = "Sim" ), [Km Rodado] )
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		displayFolder: 4 Custo por km
+
+	/// Entregas no prazo nas viagens para porto, nos meses de safra.
+	measure 'SLA dos Portos na Safra %' =
+			CALCULATE (
+			    [SLA %],
+			    KEEPFILTERS ( dRotas[Tipo de Destino] = "Porto" ),
+			    KEEPFILTERS ( fViagens[Período] <> "Entressafra" )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Prazo
+
+	/// Horas médias de fila e descarga nos portos, nos meses de safra.
+	measure 'Fila dos Portos na Safra (h)' =
+			CALCULATE (
+			    [Horas na Descarga],
+			    KEEPFILTERS ( dRotas[Tipo de Destino] = "Porto" ),
+			    KEEPFILTERS ( fViagens[Período] <> "Entressafra" )
+			)
+		formatString: #,0.0 "h"
+		displayFolder: 1 Prazo
+
+	/// SLA dos portos na safra do ano anterior.
+	measure 'SLA dos Portos Ano Anterior %' =
+			IF (
+			    HASONEVALUE ( dCalendario[Ano] ),
+			    CALCULATE ( [SLA dos Portos na Safra %], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5 Comparação
+
+	/// Horas de fila e descarga nos portos, na safra do ano anterior.
+	measure 'Fila dos Portos Ano Anterior (h)' =
+			IF (
+			    HASONEVALUE ( dCalendario[Ano] ),
+			    CALCULATE ( [Fila dos Portos na Safra (h)], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+			)
+		formatString: #,0.0 "h"
+		displayFolder: 5 Comparação
+
+	/// Horas de fila e descarga no mesmo período do ano anterior.
+	measure 'Fila Ano Anterior (h)' =
+			IF (
+			    HASONEVALUE ( dCalendario[Ano] ),
+			    CALCULATE ( [Horas na Descarga], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+			)
+		formatString: #,0.0
+		displayFolder: 5 Comparação
+
+	/// Custo por km do mesmo período do ano anterior.
+	measure 'Custo por Km Ano Anterior' =
+			IF (
+			    HASONEVALUE ( dCalendario[Ano] ),
+			    CALCULATE ( [Custo por Km], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+			)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		displayFolder: 5 Comparação
+
+	/// Diferença do SLA dos portos na safra, em pontos percentuais.
+	measure 'SLA dos Portos Var (pp)' =
+			IF ( NOT ISBLANK ( [SLA dos Portos Ano Anterior %] ), 100 * ( [SLA dos Portos na Safra %] - [SLA dos Portos Ano Anterior %] ) )
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		displayFolder: 5 Comparação
+
+	/// Diferença em horas de fila e descarga nos portos, na safra.
+	measure 'Fila dos Portos Var (h)' =
+			IF ( NOT ISBLANK ( [Fila dos Portos Ano Anterior (h)] ), [Fila dos Portos na Safra (h)] - [Fila dos Portos Ano Anterior (h)] )
+		formatString: +0.0" h";-0.0" h";0.0" h"
+		displayFolder: 5 Comparação
+
+	/// Variação do custo por km sobre o ano anterior.
+	measure 'Custo por Km Var %' =
+			DIVIDE ( [Custo por Km] - [Custo por Km Ano Anterior], [Custo por Km Ano Anterior] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 5 Comparação
+
+	/// Mostra só os 10 motoristas com maior atraso médio.
+	measure 'Atraso Médio, 10 Maiores' =
+			IF (
+			    RANKX ( ALLSELECTED ( dMotoristas[Motorista] ), [Atraso Médio (h)] ) <= 10,
+			    [Atraso Médio (h)]
+			)
+		formatString: #,0.00
+		displayFolder: 6 Aparência
+
+	/// Mostra só os 10 motoristas com maior desvio ajustado.
+	measure 'Horas Acima, 10 Maiores' =
+			IF (
+			    RANKX ( ALLSELECTED ( dMotoristas[Motorista] ), [Horas Acima do Esperado] ) <= 10,
+			    [Horas Acima do Esperado]
+			)
+		formatString: #,0.00
+		displayFolder: 6 Aparência
+
+	/// Texto de apoio do cartão: custo do atraso no ano anterior.
+	measure 'Texto Custo do Atraso' =
+			VAR AnoAnterior = SELECTEDVALUE ( dCalendario[Ano] ) - 1
+			VAR Valor = [Custo do Atraso Ano Anterior]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Valor ),
+			        AnoAnterior & ": " & "R$ " & FORMAT ( Valor / 1000, "0", "pt-BR" ) & " mil"
+			    )
+		displayFolder: 6 Aparência
+
+	/// Texto de apoio do cartão: entregas no prazo no ano anterior.
+	measure 'Texto SLA' =
+			VAR AnoAnterior = SELECTEDVALUE ( dCalendario[Ano] ) - 1
+			VAR Valor = [SLA Ano Anterior %]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Valor ),
+			        AnoAnterior & ": " & FORMAT ( Valor, "0.0%", "pt-BR" )
+			    )
+		displayFolder: 6 Aparência
+
+	/// Texto de apoio do cartão: entregas no prazo nos portos no ano anterior.
+	measure 'Texto SLA dos Portos' =
+			VAR AnoAnterior = SELECTEDVALUE ( dCalendario[Ano] ) - 1
+			VAR Valor = [SLA dos Portos Ano Anterior %]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Valor ),
+			        AnoAnterior & ": " & FORMAT ( Valor, "0.0%", "pt-BR" )
+			    )
+		displayFolder: 6 Aparência
+
+	/// Texto de apoio do cartão: fila nos portos no ano anterior.
+	measure 'Texto Fila dos Portos' =
+			VAR AnoAnterior = SELECTEDVALUE ( dCalendario[Ano] ) - 1
+			VAR Valor = [Fila dos Portos Ano Anterior (h)]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Valor ),
+			        AnoAnterior & ": " & FORMAT ( Valor, "0.0", "pt-BR" ) & " h"
+			    )
+		displayFolder: 6 Aparência
+
+	/// Texto de apoio do cartão: custo por km no ano anterior.
+	measure 'Texto Custo por Km' =
+			VAR AnoAnterior = SELECTEDVALUE ( dCalendario[Ano] ) - 1
+			VAR Valor = [Custo por Km Ano Anterior]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Valor ),
+			        AnoAnterior & ": " & "R$ " & FORMAT ( Valor, "0.00", "pt-BR" )
+			    )
+		displayFolder: 6 Aparência
+
+	/// Laranja para quem concentra viagens em porto e marrom para os demais.
+	measure 'Cor do Motorista' =
+			IF ( SELECTEDVALUE ( dMotoristas[Perfil de Rota] ) = "Mais de 40% em porto", "#EA7317", "#8A4724" )
+		displayFolder: 6 Aparência
+
+	/// Texto branco sobre as células escuras do mapa de calor.
+	measure 'Cor do Texto do SLA' =
+			IF ( [SLA %] < 0.53, "#FFFFFF", "#26170F" )
+		displayFolder: 6 Aparência
+
+	/// Vale 1 nos meses de safra, para pintar o fundo do gráfico.
+	measure 'Faixa da Safra' =
+			IF ( CALCULATE ( [Viagens], KEEPFILTERS ( fViagens[Período] <> "Entressafra" ) ) > 0, 1 )
+		formatString: 0
+		displayFolder: 6 Aparência
+
 	column Auxiliar
 		dataType: string
 		isHidden

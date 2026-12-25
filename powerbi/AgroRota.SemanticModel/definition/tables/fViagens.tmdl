@@ -51,8 +51,16 @@ table fViagens
 		summarizeBy: none
 		sourceColumn: Período
 
+	column 'Ordem do Turno'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Ordem do Turno
+
 	column 'Turno do Carregamento'
 		dataType: string
+		sortByColumn: 'Ordem do Turno'
 		summarizeBy: none
 		sourceColumn: Turno do Carregamento
 
@@ -255,8 +263,9 @@ table fViagens
 				    Data = Table.AddColumn(CustoViagem, "Data", each DateTime.Date([carregamento_programado]), type date),
 				    Periodo = Table.AddColumn(Data, "Período", each if List.Contains({2, 3, 4}, Date.Month([Data])) then "Safra de soja" else if List.Contains({7, 8}, Date.Month([Data])) then "Safra de milho" else "Entressafra", type text),
 				    Turno = Table.AddColumn(Periodo, "Turno do Carregamento", each if Time.Hour(DateTime.Time([carregamento_programado])) < 13 then "Até 12h59" else "A partir das 13h", type text),
+				    OrdemTurno = Table.AddColumn(Turno, "Ordem do Turno", each if [Turno do Carregamento] = "Até 12h59" then 1 else 2, Int64.Type),
 				    // 12. Desvio médio das viagens da mesma rota, período e ano: a referência justa para comparar motoristas
-				    Ano = Table.AddColumn(Turno, "Ano", each Date.Year([Data]), Int64.Type),
+				    Ano = Table.AddColumn(OrdemTurno, "Ano", each Date.Year([Data]), Int64.Type),
 				    AnoGuardado = Table.Buffer(Ano),
 				    Referencia = Table.Group(Table.SelectRows(AnoGuardado, each [Avaliada no SLA] = "Sim"), {"cod_rota", "Período", "Ano"}, {{"Desvio Esperado", each List.Average([Desvio de Prazo]), type number}}),
 				    ComReferencia = Table.ExpandTableColumn(Table.NestedJoin(AnoGuardado, {"cod_rota", "Período", "Ano"}, Referencia, {"cod_rota", "Período", "Ano"}, "Ref", JoinKind.LeftOuter), "Ref", {"Desvio Esperado"}),
@@ -267,7 +276,7 @@ table fViagens
 				        {"prazo_horas", "Prazo (h)"}, {"km_vazio", "Km Vazio Viagem"}, {"litros_diesel", "Litros de Diesel"}, {"custo_diesel", "Custo Diesel"}, {"custo_pedagio", "Custo Pedágio"},
 				        {"custo_manutencao", "Custo Manutenção"}, {"custo_fixo", "Custo Fixo"}, {"valor_frete", "Valor do Frete"}}),
 				    ColunasFinais = Table.SelectColumns(NomesAmigaveis, {"Viagem", "Data", "Código Rota", "Código Motorista", "Código Veículo", "Código Cliente", "Produto", "Status", "Período",
-				        "Turno do Carregamento", "Avaliada no SLA", "Atrasada", "Peso (t)", "Carregamento Programado", "Saída da Origem", "Chegada ao Destino", "Entrega Concluída", "Prazo (h)",
+				        "Ordem do Turno", "Turno do Carregamento", "Avaliada no SLA", "Atrasada", "Peso (t)", "Carregamento Programado", "Saída da Origem", "Chegada ao Destino", "Entrega Concluída", "Prazo (h)",
 				        "Km Viagem", "Km Vazio Viagem", "Litros de Diesel", "Custo Diesel", "Custo Pedágio", "Custo Manutenção", "Custo Fixo", "Valor do Frete", "Multa Viagem", "Custo Viagem",
 				        "Horas Carga Viagem", "Horas Estrada Viagem", "Horas Descarga Viagem", "Horas Atraso Viagem", "Desvio de Prazo", "Desvio Esperado"})
 				in

@@ -63,6 +63,19 @@ table dRotas
 		summarizeBy: none
 		sourceColumn: Faixa de Distância
 
+	column 'Ordem do Grupo'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Ordem do Grupo
+
+	column 'Grupo de Destino'
+		dataType: string
+		sortByColumn: 'Ordem do Grupo'
+		summarizeBy: none
+		sourceColumn: Grupo de Destino
+
 	partition dRotas = m
 		mode: import
 		source =
@@ -74,7 +87,9 @@ table dRotas
 				    Rota = Table.AddColumn(Tipos, "Rota", each [origem] & " > " & [destino], type text),
 				    Ordem = Table.AddColumn(Rota, "Ordem da Faixa", each if [distancia_km] <= 250 then 1 else if [distancia_km] <= 500 then 2 else 3, Int64.Type),
 				    Faixa = Table.AddColumn(Ordem, "Faixa de Distância", each {"Até 250 km", "251 a 500 km", "Acima de 500 km"}{[Ordem da Faixa] - 1}, type text),
-				    NomesAmigaveis = Table.RenameColumns(Faixa, {
+				    OrdemGrupo = Table.AddColumn(Faixa, "Ordem do Grupo", each if [tipo_destino] = "Porto" then 1 else 2, Int64.Type),
+				    Grupo = Table.AddColumn(OrdemGrupo, "Grupo de Destino", each if [tipo_destino] = "Porto" then "Portos" else "Demais destinos", type text),
+				    NomesAmigaveis = Table.RenameColumns(Grupo, {
 				        {"cod_rota", "Código Rota"}, {"origem", "Origem"}, {"destino", "Destino"}, {"uf_destino", "UF Destino"}, {"tipo_destino", "Tipo de Destino"},
 				        {"distancia_km", "Distância (km)"}, {"km_nao_pavimentado", "Km sem Pavimento"}, {"prazo_horas", "Prazo Contratado (h)"}}),
 				    ColunasFinais = Table.RemoveColumns(NomesAmigaveis, {"uf_origem", "pedagio_viagem"})
