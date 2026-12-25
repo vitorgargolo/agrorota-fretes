@@ -1,0 +1,43 @@
+/// Cadastro dos 56 caminhões.
+table dVeiculos
+
+	column 'Código Veículo'
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: Código Veículo
+
+	column Placa
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Placa
+
+	column 'Tipo de Conjunto'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tipo de Conjunto
+
+	column 'Capacidade (t)'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Capacidade (t)
+
+	column 'Ano de Fabricação'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Ano de Fabricação
+
+	partition dVeiculos = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCsv("veiculos.csv"),
+				    // 1. Placas em minúsculas e com hífen voltam ao padrão Mercosul
+				    PlacaPadronizada = Table.TransformColumns(Fonte, {{"placa", each Text.Upper(Text.Remove(_, {"-"})), type text}}),
+				    Tipos = Table.TransformColumnTypes(PlacaPadronizada, {{"capacidade_t", Int64.Type}, {"ano_fabricacao", Int64.Type}}, "pt-BR"),
+				    NomesAmigaveis = Table.RenameColumns(Tipos, {
+				        {"cod_veiculo", "Código Veículo"}, {"placa", "Placa"}, {"tipo", "Tipo de Conjunto"}, {"capacidade_t", "Capacidade (t)"}, {"ano_fabricacao", "Ano de Fabricação"}})
+				in
+				    NomesAmigaveis

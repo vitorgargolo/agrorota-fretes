@@ -1,0 +1,64 @@
+/// Cadastro dos 62 motoristas, mais a linha Não Informado.
+table dMotoristas
+
+	column 'Código Motorista'
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: Código Motorista
+
+	column Motorista
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Motorista
+
+	column 'Data de Admissão'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: Data de Admissão
+
+	column 'Vínculo'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Vínculo
+
+	/// Separa quem concentra viagens para porto, onde a fila é maior.
+	column 'Perfil de Rota' =
+			VAR Codigo = dMotoristas[Código Motorista]
+			VAR ViagensDoMotorista =
+			    FILTER (
+			        fViagens,
+			        fViagens[Código Motorista] = Codigo
+			            && fViagens[Avaliada no SLA] = "Sim"
+			    )
+			VAR ParaPorto =
+			    COUNTROWS (
+			        FILTER ( ViagensDoMotorista, RELATED ( dRotas[Tipo de Destino] ) = "Porto" )
+			    )
+			RETURN
+			    IF (
+			        DIVIDE ( ParaPorto, COUNTROWS ( ViagensDoMotorista ) ) > 0.4,
+			        "Mais de 40% em porto",
+			        "Demais motoristas"
+			    )
+		dataType: string
+		summarizeBy: none
+
+	partition dMotoristas = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCsv("motoristas.csv"),
+				    // 1. Espaços sobrando e nomes fora do padrão de maiúsculas
+				    NomePadronizado = Table.TransformColumns(Fonte, {{"nome_motorista", each Text.Proper(Text.Trim(_), "pt-BR"), type text}}),
+				    // 2. O mesmo vínculo aparecia escrito de dois jeitos
+				    VinculoPadronizado = Table.ReplaceValue(NomePadronizado, "AGREGADO", "Agregado", Replacer.ReplaceValue, {"vinculo"}),
+				    DataConvertida = Table.TransformColumns(VinculoPadronizado, {{"data_admissao", each Date.FromText(_, [Format = "yyyy-MM-dd", Culture = "pt-BR"]), type date}}),
+				    // 3. Linha que recebe as viagens registradas sem motorista
+				    ComNaoInformado = Table.InsertRows(DataConvertida, Table.RowCount(DataConvertida),
+				        {[cod_motorista = "NAO_INFORMADO", nome_motorista = "Não Informado", data_admissao = null, vinculo = "Não Informado"]}),
+				    NomesAmigaveis = Table.RenameColumns(ComNaoInformado, {
+				        {"cod_motorista", "Código Motorista"}, {"nome_motorista", "Motorista"}, {"data_admissao", "Data de Admissão"}, {"vinculo", "Vínculo"}})
+				in
+				    NomesAmigaveis

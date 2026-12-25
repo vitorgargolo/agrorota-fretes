@@ -1,0 +1,38 @@
+/// Cadastro dos 8 clientes.
+table dClientes
+
+	column 'Código Cliente'
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: Código Cliente
+
+	column Cliente
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Cliente
+
+	column CNPJ
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CNPJ
+
+	column 'Cidade do Cliente'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Cidade do Cliente
+
+	column Segmento
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segmento
+
+	partition dClientes = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCsv("clientes.csv"),
+				    NomesAmigaveis = Table.RenameColumns(Fonte, {
+				        {"cod_cliente", "Código Cliente"}, {"nome_cliente", "Cliente"}, {"cnpj", "CNPJ"}, {"cidade", "Cidade do Cliente"}, {"segmento", "Segmento"}})
+				in
+				    NomesAmigaveis

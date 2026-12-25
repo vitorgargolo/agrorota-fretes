@@ -1,0 +1,9 @@
+﻿cod_cliente;nome_cliente;cnpj;cidade;segmento
+K01;Grãos do Sudoeste Comercial;50.731.842/0001-91;Rio Verde;Trading
+K02;Cooperativa dos Produtores do Rio Claro;61.209.473/0001-98;Jataí;Cooperativa
+K03;Serra Dourada Exportadora;38.951.627/0001-09;Goiânia;Trading
+K04;Óleos Paranaíba Indústria;27.483.016/0001-59;Itumbiara;Indústria
+K05;Rações Boa Pastagem;45.806.291/0001-48;Anápolis;Indústria
+K06;Armazéns Gerais Montividiu;53.097.148/0001-52;Montividiu;Armazenagem
+K07;Fazendas Reunidas Santa Luzia;19.642.058/0001-67;Mineiros;Produtor rural
+K08;Agrícola Três Barras;72.158.309/0001-15;Caiapônia;Produtor rural

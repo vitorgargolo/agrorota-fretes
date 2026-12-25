@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "AgroRota"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c6262a90-2c7c-042d-4bc4-b1e0dc38225a"
+  }
+}

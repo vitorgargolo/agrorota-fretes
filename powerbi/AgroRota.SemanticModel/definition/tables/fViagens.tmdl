@@ -1,0 +1,274 @@
+/// Tabela fato: uma linha por viagem, já limpa e com as horas de cada etapa.
+table fViagens
+
+	column Viagem
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Viagem
+
+	column Data
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: Data
+
+	column 'Código Rota'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Código Rota
+
+	column 'Código Motorista'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Código Motorista
+
+	column 'Código Veículo'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Código Veículo
+
+	column 'Código Cliente'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Código Cliente
+
+	column Produto
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Produto
+
+	column Status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Status
+
+	column 'Período'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Período
+
+	column 'Turno do Carregamento'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Turno do Carregamento
+
+	column 'Avaliada no SLA'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Avaliada no SLA
+
+	column Atrasada
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Atrasada
+
+	column 'Peso (t)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: Peso (t)
+
+	column 'Carregamento Programado'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: Carregamento Programado
+
+	column 'Saída da Origem'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: Saída da Origem
+
+	column 'Chegada ao Destino'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: Chegada ao Destino
+
+	column 'Entrega Concluída'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		summarizeBy: none
+		sourceColumn: Entrega Concluída
+
+	column 'Prazo (h)'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Prazo (h)
+
+	column 'Km Viagem'
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Km Viagem
+
+	column 'Km Vazio Viagem'
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Km Vazio Viagem
+
+	column 'Litros de Diesel'
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Litros de Diesel
+
+	column 'Custo Diesel'
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Custo Diesel
+
+	column 'Custo Pedágio'
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Custo Pedágio
+
+	column 'Custo Manutenção'
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Custo Manutenção
+
+	column 'Custo Fixo'
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Custo Fixo
+
+	column 'Valor do Frete'
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Valor do Frete
+
+	column 'Multa Viagem'
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Multa Viagem
+
+	column 'Custo Viagem'
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Custo Viagem
+
+	column 'Horas Carga Viagem'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Horas Carga Viagem
+
+	column 'Horas Estrada Viagem'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Horas Estrada Viagem
+
+	column 'Horas Descarga Viagem'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Horas Descarga Viagem
+
+	column 'Horas Atraso Viagem'
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Horas Atraso Viagem
+
+	column 'Desvio de Prazo'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Desvio de Prazo
+
+	column 'Desvio Esperado'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Desvio Esperado
+
+	/// Idade do caminhão no ano da viagem, em duas faixas.
+	column 'Idade da Frota' =
+			IF (
+			    YEAR ( fViagens[Data] ) - RELATED ( dVeiculos[Ano de Fabricação] ) <= 10,
+			    "Até 10 anos",
+			    "Mais de 10 anos"
+			)
+		dataType: string
+		summarizeBy: none
+
+	partition fViagens = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCsv("viagens.csv"),
+				    // 1. A exportação repetiu algumas linhas inteiras
+				    SemDuplicatas = Table.Distinct(Fonte),
+				    // 2. Motorista em branco vira um cadastro explícito, para a viagem não sumir da análise
+				    MotoristaPreenchido = Table.TransformColumns(SemDuplicatas, {{"cod_motorista", each if _ = null or _ = "" then "NAO_INFORMADO" else _, type text}}),
+				    // 3. Datas e horas em dois formatos, cada um convertido pela sua própria regra
+				    DatasConvertidas = Table.TransformColumns(MotoristaPreenchido, {
+				        {"carregamento_programado", fnDataHora, type nullable datetime}, {"saida_origem", fnDataHora, type nullable datetime},
+				        {"chegada_destino", fnDataHora, type nullable datetime}, {"entrega_concluida", fnDataHora, type nullable datetime}}),
+				    // 4. Valores vazios (viagens canceladas ou em trânsito) viram nulos antes da conversão para número
+				    ColunasNumericas = {"peso_t", "km_rodado", "km_vazio", "litros_diesel", "custo_diesel", "custo_pedagio", "custo_manutencao", "custo_fixo", "valor_frete", "multa_atraso"},
+				    VaziosNulos = Table.ReplaceValue(DatasConvertidas, "", null, Replacer.ReplaceValue, ColunasNumericas),
+				    TiposNumericos = Table.TransformColumnTypes(VaziosNulos, List.Transform(ColunasNumericas, each {_, type number}) & {{"id_viagem", Int64.Type}}, "pt-BR"),
+				    // 5. Chegada antes da saída: os dois horários foram trocados na digitação (25 casos)
+				    HorariosTrocados = Table.AddColumn(TiposNumericos, "Trocado", each [chegada_destino] <> null and [saida_origem] <> null and [chegada_destino] < [saida_origem], type logical),
+				    SaidaCorrigida = Table.AddColumn(HorariosTrocados, "Saída da Origem", each if [Trocado] then [chegada_destino] else [saida_origem], type nullable datetime),
+				    ChegadaCorrigida = Table.AddColumn(SaidaCorrigida, "Chegada ao Destino", each if [Trocado] then [saida_origem] else [chegada_destino], type nullable datetime),
+				    // 6. Peso digitado em quilos: nenhum conjunto da frota leva mais de 49 toneladas
+				    PesoEmToneladas = Table.TransformColumns(ChegadaCorrigida, {{"peso_t", each if _ <> null and _ > 100 then _ / 1000 else _, type nullable number}}),
+				    // 7. Distância e prazo vêm do cadastro de rotas
+				    CadastroRotas = Table.TransformColumnTypes(Table.SelectColumns(fnLerCsv("rotas.csv"), {"cod_rota", "distancia_km", "prazo_horas"}), {{"distancia_km", type number}, {"prazo_horas", Int64.Type}}, "pt-BR"),
+				    ComRota = Table.ExpandTableColumn(Table.NestedJoin(PesoEmToneladas, {"cod_rota"}, CadastroRotas, {"cod_rota"}, "Rota", JoinKind.LeftOuter), "Rota", {"distancia_km", "prazo_horas"}),
+				    // 8. Quilometragem com um zero a mais: ida e volta completas nunca passam de 2,2 vezes a rota
+				    KmCorrigido = Table.AddColumn(ComRota, "Km Viagem", each if [km_rodado] <> null and [km_rodado] > 2.2 * [distancia_km] then [km_rodado] / 10 else [km_rodado], type nullable number),
+				    // 9. Duração de cada etapa, em horas
+				    HorasCarga = Table.AddColumn(KmCorrigido, "Horas Carga", each Duration.TotalHours([Saída da Origem] - [carregamento_programado]), type nullable number),
+				    HorasEstrada = Table.AddColumn(HorasCarga, "Horas Estrada", each Duration.TotalHours([Chegada ao Destino] - [Saída da Origem]), type nullable number),
+				    HorasDescarga = Table.AddColumn(HorasEstrada, "Horas Descarga", each Duration.TotalHours([entrega_concluida] - [Chegada ao Destino]), type nullable number),
+				    // 10. Só entra no SLA a viagem concluída e com a hora de entrega registrada
+				    Avaliada = Table.AddColumn(HorasDescarga, "Avaliada no SLA", each if [status] = "Concluída" and [entrega_concluida] <> null then "Sim" else "Não", type text),
+				    Desvio = Table.AddColumn(Avaliada, "Desvio de Prazo", each if [Avaliada no SLA] = "Sim" then Number.Round(Duration.TotalHours([entrega_concluida] - [carregamento_programado]) - [prazo_horas], 4) else null, type nullable number),
+				    HorasAtraso = Table.AddColumn(Desvio, "Horas Atraso Viagem", each if [Desvio de Prazo] = null then null else List.Max({[Desvio de Prazo], 0}), type nullable number),
+				    Atrasada = Table.AddColumn(HorasAtraso, "Atrasada", each if [Desvio de Prazo] = null then "Não avaliada" else if [Desvio de Prazo] > 0 then "Sim" else "Não", type text),
+				    // As médias e multas usam só as viagens avaliadas
+				    CargaAvaliada = Table.AddColumn(Atrasada, "Horas Carga Viagem", each if [Avaliada no SLA] = "Sim" then [Horas Carga] else null, type nullable number),
+				    EstradaAvaliada = Table.AddColumn(CargaAvaliada, "Horas Estrada Viagem", each if [Avaliada no SLA] = "Sim" then [Horas Estrada] else null, type nullable number),
+				    DescargaAvaliada = Table.AddColumn(EstradaAvaliada, "Horas Descarga Viagem", each if [Avaliada no SLA] = "Sim" then [Horas Descarga] else null, type nullable number),
+				    MultaAvaliada = Table.AddColumn(DescargaAvaliada, "Multa Viagem", each if [Avaliada no SLA] = "Sim" then [multa_atraso] else null, type nullable number),
+				    // 11. Colunas de análise
+				    CustoViagem = Table.AddColumn(MultaAvaliada, "Custo Viagem", each [custo_diesel] + [custo_pedagio] + [custo_manutencao] + [custo_fixo], type nullable number),
+				    Data = Table.AddColumn(CustoViagem, "Data", each DateTime.Date([carregamento_programado]), type date),
+				    Periodo = Table.AddColumn(Data, "Período", each if List.Contains({2, 3, 4}, Date.Month([Data])) then "Safra de soja" else if List.Contains({7, 8}, Date.Month([Data])) then "Safra de milho" else "Entressafra", type text),
+				    Turno = Table.AddColumn(Periodo, "Turno do Carregamento", each if Time.Hour(DateTime.Time([carregamento_programado])) < 13 then "Até 12h59" else "A partir das 13h", type text),
+				    // 12. Desvio médio das viagens da mesma rota, período e ano: a referência justa para comparar motoristas
+				    Ano = Table.AddColumn(Turno, "Ano", each Date.Year([Data]), Int64.Type),
+				    AnoGuardado = Table.Buffer(Ano),
+				    Referencia = Table.Group(Table.SelectRows(AnoGuardado, each [Avaliada no SLA] = "Sim"), {"cod_rota", "Período", "Ano"}, {{"Desvio Esperado", each List.Average([Desvio de Prazo]), type number}}),
+				    ComReferencia = Table.ExpandTableColumn(Table.NestedJoin(AnoGuardado, {"cod_rota", "Período", "Ano"}, Referencia, {"cod_rota", "Período", "Ano"}, "Ref", JoinKind.LeftOuter), "Ref", {"Desvio Esperado"}),
+				    EsperadoAvaliado = Table.ReplaceValue(ComReferencia, each [Desvio Esperado], each if [Avaliada no SLA] = "Sim" then [Desvio Esperado] else null, Replacer.ReplaceValue, {"Desvio Esperado"}),
+				    NomesAmigaveis = Table.RenameColumns(EsperadoAvaliado, {
+				        {"id_viagem", "Viagem"}, {"cod_rota", "Código Rota"}, {"cod_motorista", "Código Motorista"}, {"cod_veiculo", "Código Veículo"}, {"cod_cliente", "Código Cliente"},
+				        {"produto", "Produto"}, {"status", "Status"}, {"peso_t", "Peso (t)"}, {"carregamento_programado", "Carregamento Programado"}, {"entrega_concluida", "Entrega Concluída"},
+				        {"prazo_horas", "Prazo (h)"}, {"km_vazio", "Km Vazio Viagem"}, {"litros_diesel", "Litros de Diesel"}, {"custo_diesel", "Custo Diesel"}, {"custo_pedagio", "Custo Pedágio"},
+				        {"custo_manutencao", "Custo Manutenção"}, {"custo_fixo", "Custo Fixo"}, {"valor_frete", "Valor do Frete"}}),
+				    ColunasFinais = Table.SelectColumns(NomesAmigaveis, {"Viagem", "Data", "Código Rota", "Código Motorista", "Código Veículo", "Código Cliente", "Produto", "Status", "Período",
+				        "Turno do Carregamento", "Avaliada no SLA", "Atrasada", "Peso (t)", "Carregamento Programado", "Saída da Origem", "Chegada ao Destino", "Entrega Concluída", "Prazo (h)",
+				        "Km Viagem", "Km Vazio Viagem", "Litros de Diesel", "Custo Diesel", "Custo Pedágio", "Custo Manutenção", "Custo Fixo", "Valor do Frete", "Multa Viagem", "Custo Viagem",
+				        "Horas Carga Viagem", "Horas Estrada Viagem", "Horas Descarga Viagem", "Horas Atraso Viagem", "Desvio de Prazo", "Desvio Esperado"})
+				in
+				    ColunasFinais

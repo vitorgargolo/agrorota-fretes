@@ -1,0 +1,154 @@
+/// Tabela auxiliar que reúne todas as medidas do relatório.
+table _Medidas
+
+	/// Viagens concluídas e com hora de entrega registrada. São as que entram no SLA.
+	measure Viagens =
+			CALCULATE ( COUNTROWS ( fViagens ), fViagens[Avaliada no SLA] = "Sim" )
+		formatString: #,0
+		displayFolder: 1 Prazo
+
+	/// Viagens entregues dentro do prazo contratado.
+	measure 'Entregas no Prazo' =
+			CALCULATE ( [Viagens], fViagens[Atrasada] = "Não" )
+		formatString: #,0
+		displayFolder: 1 Prazo
+
+	/// Parte das viagens entregue no prazo.
+	measure 'SLA %' =
+			DIVIDE ( [Entregas no Prazo], [Viagens] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Prazo
+
+	/// Soma das horas que passaram do prazo.
+	measure 'Horas de Atraso' =
+			SUM ( fViagens[Horas Atraso Viagem] )
+		formatString: #,0
+		displayFolder: 1 Prazo
+
+	/// Horas de atraso por viagem, incluindo as entregues no prazo.
+	measure 'Atraso Médio (h)' =
+			DIVIDE ( [Horas de Atraso], [Viagens] )
+		formatString: #,0.00
+		displayFolder: 1 Prazo
+
+	/// Média de horas entre o horário marcado e a saída da origem.
+	measure 'Horas no Carregamento' =
+			AVERAGE ( fViagens[Horas Carga Viagem] )
+		formatString: #,0.0
+		displayFolder: 2 Etapas
+
+	/// Média de horas entre a saída e a chegada ao destino.
+	measure 'Horas na Estrada' =
+			AVERAGE ( fViagens[Horas Estrada Viagem] )
+		formatString: #,0.0
+		displayFolder: 2 Etapas
+
+	/// Média de horas entre a chegada e o fim da descarga, com a fila.
+	measure 'Horas na Descarga' =
+			AVERAGE ( fViagens[Horas Descarga Viagem] )
+		formatString: #,0.0
+		displayFolder: 2 Etapas
+
+	/// Diferença média para as viagens da mesma rota, período e ano. Compara motoristas de forma justa.
+	measure 'Horas Acima do Esperado' =
+			AVERAGEX (
+			    fViagens,
+			    fViagens[Desvio de Prazo] - fViagens[Desvio Esperado]
+			)
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 2 Etapas
+
+	/// Multas contratuais por atraso.
+	measure Multas =
+			SUM ( fViagens[Multa Viagem] )
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: 3 Custo do atraso
+
+	/// Multas mais R$ 55 de custo fixo por hora de atraso.
+	measure 'Custo do Atraso' =
+			[Multas] + [Horas de Atraso] * 55
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: 3 Custo do atraso
+
+	/// Diesel, pedágio, manutenção e custo fixo, sem multas.
+	measure 'Custo Total' =
+			CALCULATE ( SUM ( fViagens[Custo Viagem] ), fViagens[Avaliada no SLA] = "Sim" )
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: 4 Custo por km
+
+	/// Quilômetros da ida e do retorno.
+	measure 'Km Rodado' =
+			CALCULATE ( SUM ( fViagens[Km Viagem] ), fViagens[Avaliada no SLA] = "Sim" )
+		formatString: #,0
+		displayFolder: 4 Custo por km
+
+	/// Custo total dividido pelos quilômetros rodados.
+	measure 'Custo por Km' =
+			DIVIDE ( [Custo Total], [Km Rodado] )
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		displayFolder: 4 Custo por km
+
+	/// Gasto com diesel por quilômetro.
+	measure 'Diesel por Km' =
+			DIVIDE ( CALCULATE ( SUM ( fViagens[Custo Diesel] ), fViagens[Avaliada no SLA] = "Sim" ), [Km Rodado] )
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		displayFolder: 4 Custo por km
+
+	/// Gasto com manutenção por quilômetro.
+	measure 'Manutenção por Km' =
+			DIVIDE ( CALCULATE ( SUM ( fViagens[Custo Manutenção] ), fViagens[Avaliada no SLA] = "Sim" ), [Km Rodado] )
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		displayFolder: 4 Custo por km
+
+	/// Parte dos quilômetros rodada sem carga.
+	measure '% Km Vazio' =
+			DIVIDE ( CALCULATE ( SUM ( fViagens[Km Vazio Viagem] ), fViagens[Avaliada no SLA] = "Sim" ), [Km Rodado] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4 Custo por km
+
+	/// SLA do mesmo período do ano anterior. Exige um único ano no filtro.
+	measure 'SLA Ano Anterior %' =
+			IF (
+			    HASONEVALUE ( dCalendario[Ano] ),
+			    CALCULATE ( [SLA %], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5 Comparação
+
+	/// Diferença de SLA em pontos percentuais.
+	measure 'SLA Var (pp)' =
+			IF (
+			    NOT ISBLANK ( [SLA Ano Anterior %] ),
+			    100 * ( [SLA %] - [SLA Ano Anterior %] )
+			)
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		displayFolder: 5 Comparação
+
+	/// Custo do atraso no mesmo período do ano anterior.
+	measure 'Custo do Atraso Ano Anterior' =
+			IF (
+			    HASONEVALUE ( dCalendario[Ano] ),
+			    CALCULATE ( [Custo do Atraso], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+			)
+		formatString: "R$"\ #,0;-"R$"\ #,0;"R$"\ #,0
+		displayFolder: 5 Comparação
+
+	/// Variação do custo do atraso sobre o ano anterior.
+	measure 'Custo do Atraso Var %' =
+			DIVIDE ( [Custo do Atraso] - [Custo do Atraso Ano Anterior], [Custo do Atraso Ano Anterior] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 5 Comparação
+
+	column Auxiliar
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Auxiliar
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(type table [Auxiliar = text], {})
+				in
+				    Fonte

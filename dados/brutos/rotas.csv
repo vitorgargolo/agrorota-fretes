@@ -1,0 +1,15 @@
+﻿cod_rota;origem;uf_origem;destino;uf_destino;tipo_destino;distancia_km;km_nao_pavimentado;pedagio_viagem;prazo_horas
+R01;Rio Verde;GO;Santos;SP;Porto;960;8;780,0;49
+R02;Rio Verde;GO;Paranaguá;PR;Porto;1190;8;860,0;65
+R03;Jataí;GO;Santos;SP;Porto;1050;14;780,0;62
+R04;Rio Verde;GO;Sao Simao;GO;Terminal hidroviário;165;10;0,0;17
+R05;Quirinópolis;GO;Sao Simao;GO;Terminal hidroviário;80;16;0,0;15
+R06;Rio Verde;GO;Araguari;MG;Terminal ferroviário;370;8;95,0;22
+R07;Mineiros;GO;Rondonópolis;MT;Terminal ferroviário;310;22;70,0;21
+R08;Rio Verde;GO;Itumbiara;GO;Indústria;205;6;0,0;16
+R09;Santa Helena de Goiás;GO;Goiânia;GO;Indústria;205;12;45,0;16
+R10;Jataí;GO;Uberlândia;MG;Indústria;420;14;60,0;21
+R11;Rio Verde;GO;Anápolis;GO;Indústria;290;6;45,0;18
+R12;Montividiu;GO;Rio Verde;GO;Armazém;50;24;0,0;12
+R13;Paraúna;GO;Rio Verde;GO;Armazém;120;35;0,0;14
+R14;Caiapônia;GO;Jataí;GO;Armazém;160;42;0,0;14

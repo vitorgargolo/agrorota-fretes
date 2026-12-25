@@ -1,0 +1,19 @@
+relationship 'Viagens por Data'
+	fromColumn: fViagens.Data
+	toColumn: dCalendario.Data
+
+relationship 'Viagens por Rota'
+	fromColumn: fViagens.'Código Rota'
+	toColumn: dRotas.'Código Rota'
+
+relationship 'Viagens por Motorista'
+	fromColumn: fViagens.'Código Motorista'
+	toColumn: dMotoristas.'Código Motorista'
+
+relationship 'Viagens por Veículo'
+	fromColumn: fViagens.'Código Veículo'
+	toColumn: dVeiculos.'Código Veículo'
+
+relationship 'Viagens por Cliente'
+	fromColumn: fViagens.'Código Cliente'
+	toColumn: dClientes.'Código Cliente'

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "AgroRota"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "710c7957-7f57-00db-15a4-1cc34927f404"
+  }
+}
