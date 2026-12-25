@@ -86,7 +86,9 @@ imagens/         gráficos deste README
 
 1. Instale a versão atual do [Power BI Desktop](https://www.microsoft.com/pt-br/power-platform/products/power-bi/desktop).
 2. Baixe o repositório em **Code > Download ZIP** e extraia em uma pasta de caminho curto, como `C:\Projetos`.
-3. Abra `powerbi/AgroRota.pbip` e clique em **Atualizar**. Se o Power BI pedir credenciais, escolha **Anônimo**.
+3. Abra `powerbi/AgroRota.pbip`. O painel abre sem dados: clique em **Atualizar** para carregar.
+4. Se o Power BI pedir credenciais, escolha **Anônimo**. Se pedir o nível de privacidade, escolha **Público**.
+5. Use **Arquivo > Salvar como** para gerar um `.pbix`, que já guarda os dados.
 
 Os dados vêm deste repositório. Para usar os arquivos do computador, troque o parâmetro `FonteDados` pelo caminho da pasta `dados\brutos\`, com a barra no final.
 
