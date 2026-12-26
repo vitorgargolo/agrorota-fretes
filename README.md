@@ -90,7 +90,7 @@ A regressão explica 25% da variação do prazo (R² de 0,25). O resto depende d
 dados/brutos/    6 CSVs como saíram do sistema, com os problemas de qualidade
 dados/           banco SQLite já tratado
 sql/             8 consultas, uma por pergunta de negócio
-scripts/         geração da base, limpeza, regressão, gráficos e conferência
+scripts/         geração da base, limpeza, regressão, gráficos, identidade visual e conferência
 powerbi/         projeto do Power BI (.pbip), com modelo e relatório em texto
 docs/            resultados da regressão e números de conferência
 imagens/         gráficos e prévias do painel usados neste README
