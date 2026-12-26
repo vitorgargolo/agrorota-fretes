@@ -71,8 +71,6 @@ Os valores são simulações simples e não devem ser somados. As contas estão 
 3. **Estatística (Python):** correlação e regressão linear múltipla do desvio de prazo, com teste em viagens que o modelo não viu.
 4. **Modelo e painel (Power BI):** esquema estrela com 1 tabela fato e 5 dimensões, 46 medidas DAX (36 de análise e 10 de apoio visual) e 4 páginas.
 
-Usei IA como apoio na construção do código e do painel.
-
 ### Definições
 
 - **SLA:** entrega concluída em até o prazo contratado da rota, contado do horário marcado para carregar. Viagens canceladas, em trânsito ou sem hora de entrega ficam fora do cálculo.
