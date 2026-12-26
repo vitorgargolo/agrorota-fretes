@@ -6,7 +6,7 @@
     "y": 602,
     "z": 9000,
     "height": 88,
-    "width": 606,
+    "width": 1196,
     "tabOrder": 9000
   },
   "visual": {
@@ -32,6 +32,18 @@
                 "textRuns": [
                   {
                     "value": "Celso Arantes, Márcio Toledo e Gilberto Naves passam do esperado com segurança estatística. Bruno Machado também aparece no alto, mas fez só 129 viagens, e a diferença pode ser acaso.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#EADCD1"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "No ranking bruto, nove dos dez primeiros concentram viagens para porto, onde a fila é maior.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
@@ -107,6 +119,19 @@
         }
       ],
       "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
         {
           "properties": {
             "show": {

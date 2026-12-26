@@ -6,7 +6,7 @@
     "y": 220,
     "z": 10000,
     "height": 60,
-    "width": 378,
+    "width": 142,
     "tabOrder": 10000
   },
   "visual": {
@@ -29,36 +29,6 @@
               "queryRef": "_Medidas.Custo do Atraso",
               "nativeQueryRef": "Custo do Atraso",
               "displayName": "Custo do atraso"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "SLA %"
-                }
-              },
-              "queryRef": "_Medidas.SLA %",
-              "nativeQueryRef": "SLA %",
-              "displayName": "No prazo"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "Horas na Descarga"
-                }
-              },
-              "queryRef": "_Medidas.Horas na Descarga",
-              "nativeQueryRef": "Horas na Descarga",
-              "displayName": "Fila e descarga (h)"
             }
           ]
         }
@@ -78,7 +48,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Trebuchet MS'"
+                  "Value": "'Trebuchet MS, helvetica, arial, sans-serif'"
                 }
               }
             },
@@ -113,14 +83,7 @@
                   "Value": "' '"
                 }
               }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        },
-        {
-          "properties": {
+            },
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
@@ -137,92 +100,7 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.Custo do Atraso"
-          }
-        },
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Conditional": {
-                      "Cases": [
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 3,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "_Medidas"
-                                    }
-                                  },
-                                  "Property": "SLA %"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0.75D"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#9A3A0C'"
-                            }
-                          }
-                        },
-                        {
-                          "Condition": {
-                            "Comparison": {
-                              "ComparisonKind": 2,
-                              "Left": {
-                                "Measure": {
-                                  "Expression": {
-                                    "SourceRef": {
-                                      "Entity": "_Medidas"
-                                    }
-                                  },
-                                  "Property": "SLA %"
-                                }
-                              },
-                              "Right": {
-                                "Literal": {
-                                  "Value": "0.75D"
-                                }
-                              }
-                            }
-                          },
-                          "Value": {
-                            "Literal": {
-                              "Value": "'#26170F'"
-                            }
-                          }
-                        }
-                      ],
-                      "DefaultValue": {
-                        "Literal": {
-                          "Value": "'#26170F'"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            "labelPrecision": {
-              "expr": {
-                "Literal": {
-                  "Value": "1L"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.SLA %"
+            "id": "default"
           }
         }
       ],
@@ -277,7 +155,35 @@
       "padding": [
         {
           "properties": {
-            "paddingUniform": {
+            "paddingIndividual": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "topMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0L"
+                }
+              }
+            },
+            "bottomMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0L"
+                }
+              }
+            },
+            "leftMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0L"
+                }
+              }
+            },
+            "rightMargin": {
               "expr": {
                 "Literal": {
                   "Value": "0L"
@@ -313,6 +219,13 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "100D"
                 }
               }
             }
@@ -367,7 +280,7 @@
             "columnCount": {
               "expr": {
                 "Literal": {
-                  "Value": "3L"
+                  "Value": "1L"
                 }
               }
             },
@@ -486,13 +399,26 @@
           }
         }
       ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
       "general": [
         {
           "properties": {
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Rota Rio Verde a Santos: custo do atraso, entregas no prazo e horas de fila'"
+                  "Value": "'Custo do atraso, rota Rio Verde a Santos'"
                 }
               }
             }

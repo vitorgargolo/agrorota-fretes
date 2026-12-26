@@ -5,8 +5,8 @@
     "x": 676,
     "y": 152,
     "z": 10000,
-    "height": 266,
-    "width": 580,
+    "height": 430,
+    "width": 284,
     "tabOrder": 10000
   },
   "visual": {
@@ -118,6 +118,20 @@
       "categoryAxis": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "preferredCategoryWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            },
             "showAxisTitle": {
               "expr": {
                 "Literal": {
@@ -156,6 +170,13 @@
       "valueAxis": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
             "showAxisTitle": {
               "expr": {
                 "Literal": {
@@ -178,13 +199,6 @@
                       "Value": "'#6F5B50'"
                     }
                   }
-                }
-              }
-            },
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
                 }
               }
             },
@@ -229,7 +243,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Trebuchet MS'"
+                  "Value": "'Trebuchet MS, helvetica, arial, sans-serif'"
                 }
               }
             },
@@ -318,7 +332,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Ranking bruto: 10 maiores atrasos médios'"
+                  "Value": "'Ranking bruto: 10 maiores'"
                 }
               }
             },
@@ -370,7 +384,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Horas de atraso por viagem. Nove dos dez concentram viagens para porto'"
+                  "Value": "'Horas de atraso por viagem'"
                 }
               }
             },
@@ -402,13 +416,47 @@
           }
         }
       ],
+      "spacing": [
+        {
+          "properties": {
+            "customizeSpacing": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "spaceBelowTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "spaceBelowSubTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "spaceBelowTitleArea": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "general": [
         {
           "properties": {
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Ranking bruto: 10 maiores atrasos médios'"
+                  "Value": "'Ranking bruto: 10 maiores'"
                 }
               }
             }

@@ -6,7 +6,7 @@
     "y": 633,
     "z": 31000,
     "height": 24,
-    "width": 110,
+    "width": 106,
     "tabOrder": 31000
   },
   "visual": {
@@ -95,6 +95,19 @@
         }
       ],
       "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
         {
           "properties": {
             "show": {

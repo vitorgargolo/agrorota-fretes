@@ -11,7 +11,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "AgroRota-9c4a17d2.json",
+      "name": "AgroRota-e2f81b36.json",
       "reportVersionAtImport": {
         "visual": "2.11.0",
         "report": "3.4.0",
@@ -37,28 +37,28 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "AgroRota-9c4a17d2.json",
-          "path": "AgroRota-9c4a17d2.json",
+          "name": "AgroRota-e2f81b36.json",
+          "path": "AgroRota-e2f81b36.json",
           "type": "CustomTheme"
         },
         {
-          "name": "fundo-visao-executiva-42085156181289.png",
-          "path": "fundo-visao-executiva-42085156181289.png",
+          "name": "fundo-visao-executiva-111561436456503.png",
+          "path": "fundo-visao-executiva-111561436456503.png",
           "type": "Image"
         },
         {
-          "name": "fundo-rotas-safra-250088045836808.png",
-          "path": "fundo-rotas-safra-250088045836808.png",
+          "name": "fundo-rotas-safra-259076290702893.png",
+          "path": "fundo-rotas-safra-259076290702893.png",
           "type": "Image"
         },
         {
-          "name": "fundo-motoristas-92073239667566.png",
-          "path": "fundo-motoristas-92073239667566.png",
+          "name": "fundo-motoristas-103581322888535.png",
+          "path": "fundo-motoristas-103581322888535.png",
           "type": "Image"
         },
         {
-          "name": "fundo-custo-programacao-220888363704276.png",
-          "path": "fundo-custo-programacao-220888363704276.png",
+          "name": "fundo-custo-programacao-170191628306445.png",
+          "path": "fundo-custo-programacao-170191628306445.png",
           "type": "Image"
         }
       ]

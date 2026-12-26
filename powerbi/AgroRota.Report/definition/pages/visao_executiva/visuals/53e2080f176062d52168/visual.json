@@ -5,7 +5,7 @@
     "x": 24,
     "y": 276,
     "z": 24000,
-    "height": 208,
+    "height": 200,
     "width": 780,
     "tabOrder": 24000
   },
@@ -198,6 +198,13 @@
       "categoryAxis": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
             "showAxisTitle": {
               "expr": {
                 "Literal": {
@@ -229,6 +236,13 @@
       "valueAxis": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
             "showAxisTitle": {
               "expr": {
                 "Literal": {
@@ -352,7 +366,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Custo do atraso por mês'"
+                  "Value": "'Custo do atraso por mês, em R$ mil'"
                 }
               }
             },
@@ -397,39 +411,41 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'R$ mil'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#6F5B50'"
-                    }
-                  }
-                }
-              }
-            },
-            "titleWrap": {
+            }
+          }
+        }
+      ],
+      "spacing": [
+        {
+          "properties": {
+            "customizeSpacing": {
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "spaceBelowTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "spaceBelowSubTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "spaceBelowTitleArea": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
                 }
               }
             }
@@ -442,7 +458,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Custo do atraso por mês'"
+                  "Value": "'Custo do atraso por mês, em R$ mil'"
                 }
               }
             }
